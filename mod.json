@@ -1,0 +1,18 @@
+{
+    "geode": "6.1.0",
+    "gd": {
+        "win": "2.2091",
+        "android": "2.2091"
+    },
+    "id": "gael7soy.geotube",
+    "name": "GeoTube",
+    "version": "v1.0.0",
+    "developer": "Gael7Soy",
+    "description": "Curated YouTube videos and GD news inside Geometry Dash with a Samsung Dark Mode UI.",
+    "dependencies": {
+        "geode.node-ids": {
+            "version": ">=v1.25.1",
+            "importance": "required"
+        }
+    }
+}
