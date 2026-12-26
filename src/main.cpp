@@ -1,9 +1,8 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/MenuLayer.hpp>
-#include <Geode/modify/ProfilePage.hpp>
 #include <Geode/utils/web.hpp>
 #include <Geode/ui/ScrollLayer.hpp>
-#include <Geode/ui/SimpleAxisLayout.hpp>
+#include <Geode/loader/Event.hpp>
 #include <matjson.hpp>
 
 using namespace geode::prelude;
@@ -30,7 +29,6 @@ struct GeoVideo {
 static const std::string DATABASE_URL =
     "https://raw.githubusercontent.com/gael2ian2-blip/GeoTube/main/videos.json";
 
-// Helper to create rounded/clean dark cards (Samsung One UI style)
 static CCLayerColor* createCard(CCSize size, ccColor3B rgb, GLubyte opacity = 255) {
     auto card = CCLayerColor::create({rgb.r, rgb.g, rgb.b, opacity}, size.width, size.height);
     card->ignoreAnchorPointForPosition(false);
@@ -38,11 +36,8 @@ static CCLayerColor* createCard(CCSize size, ccColor3B rgb, GLubyte opacity = 25
     return card;
 }
 
-// Forward declaration
-class GeoTubeLayer;
-
-// Samsung One UI Tablet/Phone Style Quick Panel & Profile Sheet
-class SamsungProfilePopup : public geode::Popup<int, std::string, std::map<int, GeoChannel>, std::vector<GeoVideo>, std::function<void(int)>> {
+// Samsung One UI Tablet/Phone Style Quick Panel & Profile Sheet (Geode v6 compatible)
+class SamsungProfilePopup : public geode::Popup {
 protected:
     int m_targetAccountID = 0;
     std::string m_targetName;
@@ -50,27 +45,28 @@ protected:
     std::vector<GeoVideo> m_videos;
     std::function<void(int)> m_onFilterByChannel;
 
-    bool setup(
+    bool init(
         int accountID,
         std::string name,
         std::map<int, GeoChannel> channels,
         std::vector<GeoVideo> videos,
         std::function<void(int)> onFilterByChannel
-    ) override {
+    ) {
+        if (!Popup::init(380.f, 210.f)) return false;
+
         m_targetAccountID = accountID;
-        m_targetName = name;
+        m_targetName = std::move(name);
         m_channels = std::move(channels);
         m_videos = std::move(videos);
         m_onFilterByChannel = std::move(onFilterByChannel);
 
         auto winSize = m_mainLayer->getContentSize();
 
-        // Hide default wood/blue GD popup bg and replace with Samsung One UI Dark Card
         if (m_bgSprite) {
             m_bgSprite->setVisible(false);
         }
 
-        // Outer AMOLED border + Dark One UI Surface (#141416)
+        // Samsung One UI Dark Surface (#121216)
         auto borderCard = createCard(winSize, {45, 45, 50}, 255);
         borderCard->setPosition(winSize / 2);
         m_mainLayer->addChild(borderCard, -2);
@@ -79,7 +75,7 @@ protected:
         mainCard->setPosition(winSize / 2);
         m_mainLayer->addChild(mainCard, -1);
 
-        // Top pill handle (like Samsung tablet sheet)
+        // Top pill handle (Samsung tablet sheet)
         auto pill = createCard({44.f, 4.f}, {90, 90, 100}, 255);
         pill->setPosition({winSize.width / 2, winSize.height - 10.f});
         m_mainLayer->addChild(pill);
@@ -87,7 +83,7 @@ protected:
         bool isSelf = (accountID == GJAccountManager::sharedState()->m_accountID);
         bool hasChannel = m_channels.count(accountID) > 0;
 
-        // Profile Header Block (#222228)
+        // Profile Header Block (#1E1E24)
         auto headerBox = createCard({winSize.width - 32.f, 68.f}, {30, 30, 36}, 255);
         headerBox->setPosition({winSize.width / 2, winSize.height - 54.f});
         m_mainLayer->addChild(headerBox);
@@ -123,7 +119,7 @@ protected:
         subLabel->setPosition({76.f, headerBox->getContentSize().height / 2 - 11.f});
         headerBox->addChild(subLabel);
 
-        // Subscribe button (100% Free - Local + YouTube channel open)
+        // Free Subscribe button
         if (hasChannel) {
             std::string subKey = fmt::format("sub_{}", accountID);
             bool isSubbed = Mod::get()->getSavedValue<bool>(subKey, false);
@@ -143,18 +139,16 @@ protected:
             m_mainLayer->addChild(subMenu);
         }
 
-        // Count videos created by this account
         int count = 0;
         for (auto const& v : m_videos) {
             if (v.gdAccountID == accountID) count++;
         }
 
-        // Quick Action Tiles (Samsung One UI Grid)
         auto menu = CCMenu::create();
         menu->setPosition({0.f, 0.f});
         m_mainLayer->addChild(menu);
 
-        // Tile 1: View Creator's Videos in GeoTube
+        // Tile 1: Filter videos by this creator
         auto tile1 = createCard({(winSize.width - 42.f) / 2.f, 54.f}, {34, 34, 42}, 255);
         auto t1Title = CCLabelBMFont::create(
             fmt::format("Ver videos ({})", count).c_str(), "bigFont.fnt"
@@ -175,7 +169,7 @@ protected:
         btnTile1->setPosition({16.f + tile1->getContentSize().width / 2, winSize.height - 125.f});
         menu->addChild(btnTile1);
 
-        // Tile 2: Submit a Video for Review (GitHub Issues / Community)
+        // Tile 2: Submit a video for moderation
         auto tile2 = createCard({(winSize.width - 42.f) / 2.f, 54.f}, {34, 34, 42}, 255);
         auto t2Title = CCLabelBMFont::create("Enviar Video", "bigFont.fnt");
         t2Title->setScale(0.42f);
@@ -195,7 +189,6 @@ protected:
         btnTile2->setPosition({winSize.width - 16.f - tile2->getContentSize().width / 2, winSize.height - 125.f});
         menu->addChild(btnTile2);
 
-        // Footer info pill
         auto infoLbl = CCLabelBMFont::create(
             "GeoTube One UI Mode  |  100% Gratis y Moderado", "chatFont.fnt"
         );
@@ -249,7 +242,7 @@ public:
         std::function<void(int)> onFilterByChannel
     ) {
         auto ret = new SamsungProfilePopup();
-        if (ret && ret->initAnchored(380.f, 210.f, accountID, name, channels, videos, std::move(onFilterByChannel))) {
+        if (ret && ret->init(accountID, name, channels, videos, std::move(onFilterByChannel))) {
             ret->autorelease();
             return ret;
         }
@@ -258,24 +251,22 @@ public:
     }
 };
 
-// Fullscreen 1920x1080 Native AMOLED Black GeoTube Layer
+// Fullscreen 1920x1080 Native AMOLED Black GeoTube Layer (Geode v6 async/TaskHolder)
 class GeoTubeLayer : public CCLayer {
 protected:
     std::vector<GeoVideo> m_allVideos;
     std::map<int, GeoChannel> m_channels;
 
-    // Filters
     std::string m_selectedCategory = "all"; // "all", "video", "news"
     std::string m_selectedLang = "all";     // "all", "es", "en"
-    int m_filterAccountID = 0;              // 0 = all creators
+    int m_filterAccountID = 0;
 
     ScrollLayer* m_scrollLayer = nullptr;
     CCLabelBMFont* m_statusLabel = nullptr;
     CCMenu* m_catMenu = nullptr;
-    CCMenu* m_langMenu = nullptr;
 
-    EventListener<web::WebTask> m_dbListener;
-    std::vector<std::shared_ptr<EventListener<web::WebTask>>> m_thumbListeners;
+    TaskHolder<web::WebResponse> m_dbHolder;
+    std::vector<std::shared_ptr<TaskHolder<web::WebResponse>>> m_thumbHolders;
 
     bool init() override {
         if (!CCLayer::init()) return false;
@@ -300,14 +291,12 @@ protected:
         topMenu->setPosition({0.f, 0.f});
         this->addChild(topMenu, 10);
 
-        // Back Button
         auto backSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_03_001.png");
         backSpr->setScale(0.75f);
         auto backBtn = CCMenuItemSpriteExtra::create(backSpr, this, menu_selector(GeoTubeLayer::onBack));
         backBtn->setPosition({24.f, winSize.height - topBarH / 2});
         topMenu->addChild(backBtn);
 
-        // GeoTube Logo + Brand Name
         auto logoSpr = CCSprite::create("logo.png"_spr);
         if (!logoSpr) logoSpr = CCSprite::createWithSpriteFrameName("GJ_playBtn2_001.png");
         logoSpr->setScale(0.18f);
@@ -320,16 +309,14 @@ protected:
         brandLbl->setPosition({76.f, winSize.height - topBarH / 2});
         this->addChild(brandLbl, 10);
 
-        // Refresh Button (top right)
         auto refSpr = CCSprite::createWithSpriteFrameName("GJ_updateBtn_001.png");
         refSpr->setScale(0.6f);
         auto refBtn = CCMenuItemSpriteExtra::create(refSpr, this, menu_selector(GeoTubeLayer::onRefresh));
         refBtn->setPosition({winSize.width - 24.f, winSize.height - topBarH / 2});
         topMenu->addChild(refBtn);
 
-        // 3. Filter Bar (Category: Videos | Noticias [center] | Idioma: Todos / Español / Inglés)
+        // 3. Filter Bar (Todo | Videos | Noticias [center] | Idiomas / Espanol / Ingles)
         float filterBarH = 32.f;
-        float filterY = winSize.height - topBarH - filterBarH / 2;
         auto filterBg = CCLayerColor::create({10, 10, 12, 255}, winSize.width, filterBarH);
         filterBg->setPosition({0.f, winSize.height - topBarH - filterBarH});
         this->addChild(filterBg, 4);
@@ -354,7 +341,6 @@ protected:
         bottomMenu->setPosition({0.f, 0.f});
         this->addChild(bottomMenu, 10);
 
-        // User GD Account Pill at Bottom Left
         auto am = GJAccountManager::sharedState();
         auto gm = GameManager::sharedState();
         std::string myUser = am->m_username.empty() ? "Tu Cuenta GD" : std::string(am->m_username);
@@ -379,7 +365,6 @@ protected:
         myAccountBtn->setPosition({96.f, bottomBarH / 2});
         bottomMenu->addChild(myAccountBtn);
 
-        // Reset Channel Filter Button (right side of bottom bar)
         auto allCreatorsPill = createCard({135.f, 26.f}, {28, 28, 35}, 255);
         auto allCreatorsLbl = CCLabelBMFont::create("Todos los canales", "chatFont.fnt");
         allCreatorsLbl->setScale(0.62f);
@@ -438,7 +423,6 @@ protected:
         auto winSize = CCDirector::sharedDirector()->getWinSize();
         float y = winSize.height - 44.f - 16.f;
 
-        // Left group: Videos & Noticias (Noticias right in the middle-left as requested)
         auto btnAllCat = makeFilterPill(
             "Todo", m_selectedCategory == "all", {255, 105, 60},
             menu_selector(GeoTubeLayer::onSelectCategory), 0
@@ -461,7 +445,7 @@ protected:
         btnNews->setPosition({winSize.width / 2.f, y});
         m_catMenu->addChild(btnNews);
 
-        // Right group: Idiomas (Todos | Español | Inglés)
+        // Right group: Idiomas
         auto btnLangAll = makeFilterPill(
             "Idiomas", m_selectedLang == "all", {65, 140, 255},
             menu_selector(GeoTubeLayer::onSelectLang), 0
@@ -527,107 +511,100 @@ protected:
         m_statusLabel->setString("Cargando videos de GeoTube...");
 
         auto req = web::WebRequest();
-        m_dbListener.bind([this](web::WebTask::Event* e) {
-            if (web::WebResponse* res = e->getValue()) {
-                if (!res->ok()) {
-                    m_statusLabel->setString("Error al conectar con GitHub.");
-                    return;
-                }
-                auto jsonStr = res->string().unwrapOr("");
-                auto parsed = matjson::parse(jsonStr);
-                if (!parsed) {
-                    m_statusLabel->setString("Error al leer videos.json.");
-                    return;
-                }
-
-                auto root = parsed.unwrap();
-                m_channels.clear();
-                m_allVideos.clear();
-
-                // Parse Channels
-                if (root.contains("channels") && root["channels"].isObject()) {
-                    for (auto const& [key, val] : root["channels"]) {
-                        GeoChannel ch;
-                        ch.author = val["author"].asString().unwrapOr("Creador");
-                        ch.ytHandle = val["ytHandle"].asString().unwrapOr("");
-                        ch.gdAccount = val["gdAccount"].asString().unwrapOr("");
-                        ch.gdAccountID = static_cast<int>(val["gdAccountID"].asInt().unwrapOr(0));
-                        ch.avatar = val["avatar"].asString().unwrapOr("");
-                        ch.banner = val["banner"].asString().unwrapOr("");
-                        if (ch.gdAccountID != 0) {
-                            m_channels[ch.gdAccountID] = ch;
-                        }
-                    }
-                }
-
-                // Parse Items
-                if (root.contains("items") && root["items"].isArray()) {
-                    for (auto const& item : root["items"].asArray().unwrap()) {
-                        GeoVideo v;
-                        v.id = item["id"].asString().unwrapOr("");
-                        v.title = item["title"].asString().unwrapOr("Sin titulo");
-                        v.gdAccountID = static_cast<int>(item["gdAccountID"].asInt().unwrapOr(0));
-                        v.category = item["category"].asString().unwrapOr("video");
-                        v.lang = item["lang"].asString().unwrapOr("es");
-                        v.source = item["source"].asString().unwrapOr("official");
-                        v.hype = static_cast<int>(item["hype"].asInt().unwrapOr(0));
-                        if (!v.id.empty()) {
-                            m_allVideos.push_back(v);
-                        }
-                    }
-                }
-
-                // Sort: Community reviewed videos FIRST, then Official
-                std::stable_sort(m_allVideos.begin(), m_allVideos.end(), [](GeoVideo const& a, GeoVideo const& b) {
-                    bool aComm = (a.source == "community");
-                    bool bComm = (b.source == "community");
-                    return aComm && !bComm;
-                });
-
-                populateGrid();
+        m_dbHolder.spawn(req.get(DATABASE_URL), [this](web::WebResponse res) {
+            if (!res.ok()) {
+                m_statusLabel->setString("Error al conectar con GitHub.");
+                return;
             }
+            auto jsonStr = res.string().unwrapOr("");
+            auto parsed = matjson::parse(jsonStr);
+            if (!parsed) {
+                m_statusLabel->setString("Error al leer videos.json.");
+                return;
+            }
+
+            auto root = parsed.unwrap();
+            m_channels.clear();
+            m_allVideos.clear();
+
+            if (root.contains("channels") && root["channels"].isObject()) {
+                for (auto const& [key, val] : root["channels"]) {
+                    GeoChannel ch;
+                    ch.author = val["author"].asString().unwrapOr("Creador");
+                    ch.ytHandle = val["ytHandle"].asString().unwrapOr("");
+                    ch.gdAccount = val["gdAccount"].asString().unwrapOr("");
+                    ch.gdAccountID = static_cast<int>(val["gdAccountID"].asInt().unwrapOr(0));
+                    ch.avatar = val["avatar"].asString().unwrapOr("");
+                    ch.banner = val["banner"].asString().unwrapOr("");
+                    if (ch.gdAccountID != 0) {
+                        m_channels[ch.gdAccountID] = ch;
+                    }
+                }
+            }
+
+            if (root.contains("items") && root["items"].isArray()) {
+                for (auto const& item : root["items"].asArray().unwrap()) {
+                    GeoVideo v;
+                    v.id = item["id"].asString().unwrapOr("");
+                    v.title = item["title"].asString().unwrapOr("Sin titulo");
+                    v.gdAccountID = static_cast<int>(item["gdAccountID"].asInt().unwrapOr(0));
+                    v.category = item["category"].asString().unwrapOr("video");
+                    v.lang = item["lang"].asString().unwrapOr("es");
+                    v.source = item["source"].asString().unwrapOr("official");
+                    v.hype = static_cast<int>(item["hype"].asInt().unwrapOr(0));
+                    if (!v.id.empty()) {
+                        m_allVideos.push_back(v);
+                    }
+                }
+            }
+
+            // Sort: Community reviewed videos FIRST, then Official
+            std::stable_sort(m_allVideos.begin(), m_allVideos.end(), [](GeoVideo const& a, GeoVideo const& b) {
+                bool aComm = (a.source == "community");
+                bool bComm = (b.source == "community");
+                return aComm && !bComm;
+            });
+
+            populateGrid();
         });
-        m_dbListener.setFilter(req.get(DATABASE_URL));
     }
 
     void loadThumbnailAsync(std::string const& videoID, CCNode* container, CCSize targetSize) {
         std::string thumbUrl = fmt::format("https://img.youtube.com/vi/{}/mqdefault.jpg", videoID);
-        auto listener = std::make_shared<EventListener<web::WebTask>>();
-        m_thumbListeners.push_back(listener);
+        auto holder = std::make_shared<TaskHolder<web::WebResponse>>();
+        m_thumbHolders.push_back(holder);
 
+        Ref<CCNode> safeContainer = container;
         auto req = web::WebRequest();
-        listener->bind([container, targetSize](web::WebTask::Event* e) {
-            if (web::WebResponse* res = e->getValue()) {
-                if (!res->ok()) return;
-                auto bytes = res->data();
-                if (bytes.empty()) return;
+        holder->spawn(req.get(thumbUrl), [safeContainer, targetSize](web::WebResponse res) {
+            if (!res.ok() || !safeContainer) return;
+            auto bytes = res.data();
+            if (bytes.empty()) return;
 
-                auto img = new CCImage();
-                if (img->initWithImageData(const_cast<uint8_t*>(bytes.data()), bytes.size())) {
-                    auto tex = new CCTexture2D();
-                    if (tex->initWithImage(img)) {
-                        auto spr = CCSprite::createWithTexture(tex);
-                        if (spr) {
-                            float sx = targetSize.width / spr->getContentSize().width;
-                            float sy = targetSize.height / spr->getContentSize().height;
-                            spr->setScaleX(sx);
-                            spr->setScaleY(sy);
-                            spr->setPosition(targetSize / 2);
-                            container->addChild(spr, 2);
-                        }
-                        tex->release();
+            auto img = new CCImage();
+            if (img->initWithImageData(const_cast<uint8_t*>(bytes.data()), bytes.size())) {
+                auto tex = new CCTexture2D();
+                if (tex->initWithImage(img)) {
+                    auto spr = CCSprite::createWithTexture(tex);
+                    if (spr) {
+                        float sx = targetSize.width / spr->getContentSize().width;
+                        float sy = targetSize.height / spr->getContentSize().height;
+                        spr->setScaleX(sx);
+                        spr->setScaleY(sy);
+                        spr->setPosition(targetSize / 2);
+                        safeContainer->addChild(spr, 2);
                     }
+                    tex->release();
                 }
-                img->release();
             }
+            img->release();
         });
-        listener->setFilter(req.get(thumbUrl));
     }
 
     void populateGrid() {
         auto content = m_scrollLayer->m_contentLayer;
         content->removeAllChildren();
-        m_thumbListeners.clear();
+        m_thumbHolders.clear();
 
         std::vector<GeoVideo> filtered;
         for (auto const& v : m_allVideos) {
@@ -669,12 +646,10 @@ protected:
             float x = padX + cardW / 2 + c * (cardW + padX);
             float y = totalH - padY - cardH / 2 - r * (cardH + padY);
 
-            // Samsung Dark Card (#16161B)
             auto card = createCard({cardW, cardH}, {22, 22, 27}, 255);
             card->setPosition({x, y});
             content->addChild(card, 1);
 
-            // Thumbnail Container
             auto thumbBox = createCard({cardW - 8.f, thumbH - 4.f}, {32, 32, 38}, 255);
             thumbBox->setPosition({cardW / 2, cardH - thumbH / 2 - 4.f});
             card->addChild(thumbBox, 2);
@@ -687,7 +662,6 @@ protected:
 
             loadThumbnailAsync(vid.id, thumbBox, thumbBox->getContentSize());
 
-            // Invisible clickable overlay over Thumbnail to open video
             auto openArea = CCNode::create();
             openArea->setContentSize(thumbBox->getContentSize());
             auto openBtn = CCMenuItemSpriteExtra::create(
@@ -697,7 +671,6 @@ protected:
             openBtn->setPosition({x, y + (cardH - thumbH) / 2 - 2.f});
             gridMenu->addChild(openBtn);
 
-            // Title (trimmed cleanly)
             std::string shortTitle = vid.title;
             if (shortTitle.size() > 38) shortTitle = shortTitle.substr(0, 35) + "...";
 
@@ -708,7 +681,6 @@ protected:
             titleLbl->setPosition({8.f, 30.f});
             card->addChild(titleLbl, 3);
 
-            // Author + Badge (Community vs Official + Lang)
             std::string authorName = m_channels.count(vid.gdAccountID)
                 ? m_channels[vid.gdAccountID].author
                 : "Comunidad GD";
@@ -723,7 +695,6 @@ protected:
             metaLbl->setPosition({8.f, 13.f});
             card->addChild(metaLbl, 3);
 
-            // Clickable Creator Profile button on the bottom metadata strip
             if (vid.gdAccountID != 0) {
                 auto creatorArea = CCNode::create();
                 creatorArea->setContentSize({cardW - 12.f, 20.f});
