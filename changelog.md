@@ -1,3 +1,19 @@
+# v1.0.3
+
+## English
+* Added a YouTube-inspired watch screen with a large docked player on the left, channel subscribe button, **Play Level** instant level opener, and recommended videos on the right.
+* Added a 5-tab bottom navigation bar: **Home**, **Shorts**, **Memes**, **Community**, and **Library** (linked to your GD account).
+* Added the **Frame Counter** category tab alongside **Videos**, **Showcase**, and **News**.
+* Added real maturity ratings (`0+`, `7+`, `12+`, `16+`) and flashing lights warnings (`! FLASHES`) on cards and the player.
+* Added native Geode settings with a dropdown selector for 26 color themes (AMOLED Dark, White, Primary, Secondary, Tertiary, and Pastel shades), maturity filter, and flash-warning filter.
+
+## Español
+* Se agregó una pantalla de reproducción estilo YouTube con reproductor acoplado a la izquierda, botón de suscribirse, botón **Jugar Nivel** para abrir niveles directo en GD y recomendados a la derecha.
+* Se agregó una barra de navegación inferior de 5 pestañas: **Inicio**, **Shorts**, **Memes**, **Comunidad** y **Biblioteca** (vinculada a tu cuenta de GD).
+* Se agregó la categoría **Frame Counter** junto con **Videos**, **Showcase** y **Noticias**.
+* Se agregaron clasificaciones de madurez reales (`0+`, `7+`, `12+`, `16+`) y alertas de destellos intensos (`! FLASHES`).
+* Se agregaron ajustes nativos en Geode con menú desplegable para 26 temas de color (Oscuro AMOLED, Blanco, Primarios, Secundarios, Terciarios y tonos Pasteles), filtro de madurez y filtro de flashes.
+
 # v1.0.2
 
 ## English
