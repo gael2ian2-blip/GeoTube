@@ -420,7 +420,7 @@ protected:
         }
 
 #ifdef GEODE_IS_WINDOWS
-        std::string cmd = fmt::format("--app="{}" --window-size=960,540", embedUrl);
+        std::string cmd = fmt::format("--app=\"{}\" --window-size=960,540", embedUrl);
         HINSTANCE res = ShellExecuteA(nullptr, "open", "msedge.exe", cmd.c_str(), nullptr, SW_SHOWNORMAL);
         if (reinterpret_cast<intptr_t>(res) <= 32) {
             ShellExecuteA(nullptr, "open", "chrome.exe", cmd.c_str(), nullptr, SW_SHOWNORMAL);
