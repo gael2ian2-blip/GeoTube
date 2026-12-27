@@ -8,13 +8,19 @@
     },
     "id": "gael7soy.geotube",
     "name": "GeoTube",
-    "version": "v1.0.3",
+    "version": "v1.0.2",
     "developer": "Gael7Soy",
-    "description": "Curated, family-friendly Geometry Dash video & news hub inside GD.",
-    "repository": "https://github.com/gael2ian2-blip/GeoTube",
+    "description": "Curated Geometry Dash videos, showcases, and news in a sleek dark interface.",
+    "repository": "https://github.com",
+    "tags": [
+        "online",
+        "interface",
+        "utility",
+        "content"
+    ],
     "dependencies": {
         "geode.node-ids": {
-            "version": ">=v1.25.1",
+            "version": ">=v1.0.0",
             "importance": "required"
         }
     }
