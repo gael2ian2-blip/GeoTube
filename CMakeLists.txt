@@ -8,16 +8,20 @@ else()
 endif()
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
-project(GeoTube VERSION 1.0.0)
+project(GeoTube VERSION 1.0.3)
 
 add_library(${PROJECT_NAME} SHARED
     src/main.cpp
 )
 
+if (WIN32)
+    target_link_libraries(${PROJECT_NAME} PRIVATE urlmon ole32 oleaut32 uuid)
+endif()
+
 if (NOT DEFINED ENV{GEODE_SDK})
     message(FATAL_ERROR "Unable to find Geode SDK! Please define GEODE_SDK environment variable to point to Geode")
 else()
-    message(STATUS "Found Geode SDK: $ENV{GEODE_SDK}")
+    message(STATUS "Found Geode: $ENV{GEODE_SDK}")
 endif()
 
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
