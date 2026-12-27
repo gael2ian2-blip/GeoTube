@@ -1,32 +1,21 @@
 {
-	"geode": "6.2.0",
-	"gd": {
-		"win": "2.2091",
-		"android": "2.2091",
-		"mac": "2.2091",
-		"ios": "2.2091"
-	},
-	"id": "gael7soy.geotube",
-	"name": "GeoTube",
-	"version": "v1.0.1",
-	"developer": "Gael7Soy",
-	"description": "Curated YouTube videos inside Geometry Dash | Videos curados de YouTube dentro de Geometry Dash",
-	"repository": "https://github.com/gael2ian2-blip/GeoTube",
-	"tags": [
-		"online",
-		"interface",
-		"utility",
-		"content"
-	],
-	"resources": {
-		"sprites": [
-			"logo.png"
-		]
-	},
-	"dependencies": {
-		"geode.node-ids": {
-			"version": ">=v1.0.0",
-			"importance": "required"
-		}
-	}
+    "geode": "6.2.0",
+    "gd": {
+        "win": "2.2091",
+        "android": "2.2091",
+        "mac": "2.2091",
+        "ios": "2.2091"
+    },
+    "id": "gael7soy.geotube",
+    "name": "GeoTube",
+    "version": "v1.0.3",
+    "developer": "Gael7Soy",
+    "description": "Curated, family-friendly Geometry Dash video & news hub inside GD.",
+    "repository": "https://github.com/gael2ian2-blip/GeoTube",
+    "dependencies": {
+        "geode.node-ids": {
+            "version": ">=v1.25.1",
+            "importance": "required"
+        }
+    }
 }
