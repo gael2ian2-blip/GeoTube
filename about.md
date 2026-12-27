@@ -1,24 +1,21 @@
 # GeoTube
 
-## English
-**GeoTube** brings community-curated YouTube videos, showcases, and Geometry Dash news directly into the game with a clean, fullscreen **Samsung One UI AMOLED Dark Mode** interface.
+**GeoTube** brings a curated, safe YouTube video and news hub directly inside **Geometry Dash** (built for Geode v6.2.0).
 
-### Features
-* **Curated & Safe Content:** Every video is reviewed before being added, prioritizing community submissions followed by official selections.
-* **Videos & GD News:** Switch easily between general GD videos and dedicated **Noticias** (news), filtered by **Español** or **Inglés**.
-* **GD Account Profiles:** Tap your profile bar at the bottom—or any creator's name—to view videos linked to their Geometry Dash account, subscribe for free, or submit a video for review.
-
----
-
-## Español
-**GeoTube** trae videos de YouTube, showcases y noticias de Geometry Dash curados por la comunidad directamente dentro del juego con una interfaz limpia en **Modo Oscuro AMOLED estilo Samsung One UI**.
-
-### Características
-* **Contenido Curado y Seguro:** Cada video es revisado antes de agregarse, mostrando primero los envíos aprobados de la comunidad y después los oficiales.
-* **Videos y Noticias de GD:** Cambia fácilmente entre videos generales de GD y la sección dedicada de **Noticias**, filtrados por **Español** o **Inglés**.
-* **Perfiles de Cuenta de GD:** Toca tu barra de perfil abajo —o el nombre de cualquier creador— para ver los videos vinculados a su cuenta de Geometry Dash, suscribirte gratis o enviar un video a revisión.
+## Features (English)
+* **AMOLED Dark Mode UI:** Full-screen dark interface inspired by Samsung One UI with no distracting Shorts.
+* **Curated Categories & Languages:** Browse **All**, **Videos**, **Showcases**, and **GD News** filtered by **Spanish** or **English**.
+* **Community-First Feed:** Community-submitted videos reviewed for safety and copyright appear first, followed by official picks.
+* **Linked GD Creator Profiles:** View your own Geometry Dash account panel at the bottom, subscribe to creators for free, and filter videos by creator.
 
 ---
 
-## Credits / Créditos
-* **Developer / Desarrollador:** Gael7Soy
+# GeoTube (Español)
+
+**GeoTube** trae un centro curado y seguro de videos y noticias de YouTube directamente dentro de **Geometry Dash** (creado para Geode v6.2.0).
+
+## Características (Español)
+* **Interfaz Modo Oscuro AMOLED:** Pantalla completa en negro puro estilo Samsung One UI, sin Shorts turbios.
+* **Categorías e Idiomas Curados:** Explora **Todo**, **Videos**, **Showcases** y **Noticias de GD** filtrados por **Español** o **English**.
+* **Prioridad a la Comunidad:** Los videos enviados por jugadores y revisados aparecen primero, seguidos por los oficiales.
+* **Perfiles Vinculados a GD:** Abre el panel de tu cuenta de Geometry Dash abajo, suscríbete gratis a creadores y filtra videos por canal.
