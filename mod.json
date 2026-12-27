@@ -8,10 +8,10 @@
     },
     "id": "gael7soy.geotube",
     "name": "GeoTube",
-    "version": "v1.0.2",
+    "version": "v1.0.3",
     "developer": "Gael7Soy",
-    "description": "Curated Geometry Dash videos, showcases, and news in a sleek dark interface.",
-    "repository": "https://github.com",
+    "description": "Curated Geometry Dash videos, shorts, memes, frame counters, and news inside the game.",
+    "repository": "https://github.com/gael2ian2-blip/GeoTube",
     "tags": [
         "online",
         "interface",
@@ -22,6 +22,66 @@
         "geode.node-ids": {
             "version": ">=v1.0.0",
             "importance": "required"
+        }
+    },
+    "settings": {
+        "theme-color": {
+            "type": "string",
+            "name": "Color Theme",
+            "description": "Choose between AMOLED Dark, White, or Primary, Secondary, Tertiary, and Pastel colors.",
+            "default": "Oscuro AMOLED",
+            "one-of": [
+                "Oscuro AMOLED",
+                "Blanco",
+                "Rojo",
+                "Amarillo",
+                "Azul",
+                "Naranja",
+                "Verde",
+                "Morado",
+                "Bermellon",
+                "Ambar",
+                "Lima",
+                "Turquesa",
+                "Indigo",
+                "Magenta",
+                "Rosa Pastel",
+                "Amarillo Pastel",
+                "Azul Pastel",
+                "Durazno Pastel",
+                "Menta Pastel",
+                "Lavanda Pastel",
+                "Coral Pastel",
+                "Crema Pastel",
+                "Pistache Pastel",
+                "Aguamarina Pastel",
+                "Lila Pastel",
+                "Malva Pastel"
+            ]
+        },
+        "age-filter": {
+            "type": "string",
+            "name": "Maturity Filter",
+            "description": "Maximum maturity rating allowed in the feed.",
+            "default": "Todos (0+ a 16+)",
+            "one-of": [
+                "Todos (0+ a 16+)",
+                "12+ y menores",
+                "7+ y menores",
+                "Solo 0+ (Familiar)"
+            ]
+        },
+        "hide-flashes": {
+            "type": "bool",
+            "name": "Hide Flashing Lights Videos",
+            "description": "Hide videos marked with intense flashing lights warnings.",
+            "default": false
+        },
+        "force-external-browser": {
+            "type": "bool",
+            "name": "Open in External Browser",
+            "description": "Open videos in your full web browser instead of the docked in-game player.",
+            "default": false
         }
     }
 }
