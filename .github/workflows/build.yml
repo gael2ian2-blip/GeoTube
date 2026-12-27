@@ -18,7 +18,7 @@ jobs:
           - name: Android64
             os: ubuntu-latest
             target: Android64
-           - name: MacOS
+          - name: MacOS
             os: macos-latest
             target: MacOS
           - name: iOS
