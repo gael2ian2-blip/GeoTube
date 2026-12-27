@@ -1,4 +1,4 @@
-# v1.0.3
+# v1.0.2
 
 ## English
 * Added smooth vertical scrolling (`geode::ScrollLayer`) so all videos and news items can be browsed effortlessly.
@@ -27,7 +27,7 @@
 # v1.0.0
 
 ## English
-* Initial release of **GeoTube** with AMOLED dark mode interface, curated Videos & News tabs, Spanish/English language filters, and GD account integration.
+* Initial release of **GeoTube** with curated GD videos, news, language filters (`ES` / `EN`), and Samsung-inspired AMOLED dark UI.
 
 ## Español
-* Lanzamiento inicial de **GeoTube** con interfaz modo oscuro AMOLED, pestañas de Videos y Noticias, filtros de idioma Español/Inglés e integración con cuenta de GD.
+* Lanzamiento inicial de **GeoTube** con videos curados de GD, noticias, filtros de idioma (`ES` / `EN`) e interfaz oscura AMOLED estilo Samsung.
