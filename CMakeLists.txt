@@ -14,7 +14,7 @@ file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
 
 if (WIN32)
-    target_link_libraries(${PROJECT_NAME} PRIVATE urlmon wininet shell32)
+    target_link_libraries(${PROJECT_NAME} urlmon wininet shell32)
 endif()
 
 if (NOT DEFINED ENV{GEODE_SDK})
